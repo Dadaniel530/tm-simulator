@@ -1,0 +1,18 @@
+name: build
+on: [push, pull_request]
+jobs:
+  build-test:
+    strategy:
+      matrix:
+        os:os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      - run: go build -o tmsim .
+      - run: go test ./...
+      - name: Smoke test (non-interactive run)
+        shell: bash
+        run: ./tmsim -machine 1 -input aabbb -run
